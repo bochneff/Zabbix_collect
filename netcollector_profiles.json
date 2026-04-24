@@ -1,0 +1,73 @@
+{
+  "cisco_ios_like": {
+    "description": "Starter profile for Cisco IOS / Cisco-like CLI. Adjust commands/regex to your exact firmware.",
+    "commands": {
+      "cpu": {
+        "cmd": "show processes cpu | include CPU utilization",
+        "regex": "five seconds:\\s*(\\d+)%"
+      },
+      "memory": {
+        "cmd": "show processes memory | include Processor",
+        "regex": "Processor\\s+\\S+\\s+\\S+\\s+(\\d+)\\s+(\\d+)",
+        "calc": "percent_used_from_two_numbers"
+      },
+      "uptime": {
+        "cmd": "show version | include uptime",
+        "regex": "uptime is (.+)$",
+        "calc": "uptime_to_seconds"
+      },
+      "temperature": {
+        "cmd": "show environment temperature",
+        "regex": "([0-9]{1,3})\\s*[Cc]"
+      },
+      "input_errors": {
+        "cmd": "show interfaces | include input errors",
+        "regex": "(\\d+)\\s+input errors",
+        "calc": "sum_all_matches"
+      },
+      "crc_errors": {
+        "cmd": "show interfaces | include CRC",
+        "regex": "(\\d+)\\s+CRC",
+        "calc": "sum_all_matches"
+      },
+      "output_errors": {
+        "cmd": "show interfaces | include output errors",
+        "regex": "(\\d+)\\s+output errors",
+        "calc": "sum_all_matches"
+      }
+    }
+  },
+  "linux_network_host": {
+    "description": "Starter profile for Linux-based routers, firewalls or collectors over SSH.",
+    "commands": {
+      "cpu": {
+        "cmd": "LANG=C top -bn1 | grep 'Cpu(s)'",
+        "regex": "(\\d+\\.\\d+)\\s*id",
+        "calc": "cpu_used_from_idle"
+      },
+      "memory": {
+        "cmd": "free -m | awk '/Mem:/ {print $2, $3}'",
+        "regex": "(\\d+)\\s+(\\d+)",
+        "calc": "percent_used_from_two_numbers_reversed"
+      },
+      "uptime": {
+        "cmd": "cat /proc/uptime",
+        "regex": "^(\\d+(\\.\\d+)?)",
+        "calc": "float_to_int"
+      },
+      "temperature": {
+        "cmd": "for z in /sys/class/thermal/thermal_zone*/temp; do [ -f \"$z\" ] && cat \"$z\"; done | head -n1",
+        "regex": "(\\d+)",
+        "calc": "millideg_to_deg"
+      },
+      "input_errors": {
+        "cmd": "ip -s link | awk '/RX:/{getline; s+=$3} END{print s+0}'",
+        "regex": "(\\d+)"
+      },
+      "output_errors": {
+        "cmd": "ip -s link | awk '/TX:/{getline; s+=$3} END{print s+0}'",
+        "regex": "(\\d+)"
+      }
+    }
+  }
+}

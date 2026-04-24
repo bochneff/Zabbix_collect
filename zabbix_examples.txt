@@ -1,0 +1,23 @@
+# Option A: External check on Zabbix server/proxy
+# Place script into ExternalScripts path, for example:
+#   /usr/lib/zabbix/externalscripts/zbx_netcollector.py
+# Place profiles file, for example:
+#   /etc/zabbix/netcollector_profiles.json
+
+# Environment for zabbix user (or wrapper script):
+#   NETCOLLECTOR_USER=monitor
+#   NETCOLLECTOR_PASS=secret
+#   NETCOLLECTOR_PROFILES=/etc/zabbix/netcollector_profiles.json
+
+# Example item keys:
+#   zbx_netcollector.py["10.10.10.1","cisco_ios_like","cpu"]
+#   zbx_netcollector.py["10.10.10.1","cisco_ios_like","temperature"]
+#   zbx_netcollector.py["10.10.10.1","cisco_ios_like","bulk"]
+
+# Option B: UserParameter on a dedicated collector host
+# Add to zabbix_agent2.conf or zabbix_agentd.conf:
+# UserParameter=net.collect[*],/usr/local/bin/zbx_netcollector.py --device "$1" --profile "$2" --metric "$3"
+
+# Then create agent items like:
+#   net.collect[10.10.10.1,cisco_ios_like,cpu]
+#   net.collect[10.10.10.1,cisco_ios_like,temperature]
